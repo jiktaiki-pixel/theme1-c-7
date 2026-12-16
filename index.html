@@ -1,33 +1,29 @@
 <!DOCTYPE html>
-
 <html lang="ja">
-
 <head>
-
-    <meta charset="UTF-8">
-
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <title>割り勘清算システム</title>
-
-    <link rel="stylesheet" href="style.css">
-
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>割り勘清算システム</title>
+<link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
-    <h1>割り勘清算システム</h1>
+<h1>割り勘清算システム</h1>
 
-    <p>合計金額（円）</p>
+<p>合計金額（円）</p>
+<input type="number" id="total-input" min="1">
 
-    <input type="number" id="total-input" min="1">
+<p>人数</p>
+<input type="number" id="people-count"
+min="2" max="10" value="3">
 
-    <p>人数</p>
+<div id="ratio-list"></div>
 
-    <input type="number" id="people-count"
+<button id="calc-button">計算する</button>
 
-           min="2" max="10" value="3">
+<div id="result"></div>
 
-    <div id="ratio-list"></div>
+<script src="app.js"></script>
 
-    <button id="calc-button">計算する</button>
+</body>
+</html>
