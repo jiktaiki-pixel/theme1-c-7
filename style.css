@@ -1,0 +1,157 @@
+/* 余白や枠線を含めてサイズを計算する */
+* {
+    box-sizing: border-box;
+}
+
+/* ページ全体の背景色 */
+html {
+    background-color: #eef5f2;
+}
+
+/* アプリ全体のレイアウト */
+body {
+    font-family: "Yu Gothic", sans-serif;
+    background-color: white;
+    color: #333333;
+    width: 90%;
+    max-width: 500px;
+    margin: 40px auto;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+/* タイトル */
+h1 {
+    text-align: center;
+    font-size: 26px;
+    color: #167c5a;
+    margin-top: 0;
+    margin-bottom: 30px;
+}
+
+/* 項目名 */
+p {
+    font-size: 16px;
+    font-weight: bold;
+    margin-top: 20px;
+    margin-bottom: 8px;
+}
+
+/* 入力欄全体 */
+input {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+    border: 1px solid #cccccc;
+    border-radius: 8px;
+    background-color: #fafafa;
+    color: #333333;
+}
+
+/* 入力欄を選択したとき */
+input:focus {
+    outline: 2px solid #167c5a;
+    background-color: white;
+}
+
+/* 合計金額の入力欄 */
+#total-input {
+    font-size: 24px;
+    font-weight: bold;
+    text-align: right;
+}
+
+/* 人数の入力欄 */
+#people-count {
+    font-size: 18px;
+}
+
+/* 割合入力欄全体 */
+#ratio-list {
+    margin-top: 20px;
+}
+
+/* 各参加者の割合入力欄 */
+.ratio {
+    width: 100%;
+    margin-bottom: 10px;
+    font-size: 18px;
+}
+
+/* ボタン共通のデザイン */
+button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 20px;
+    font-size: 18px;
+    font-weight: bold;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+/* 計算ボタン */
+#calc-button {
+    background-color: #167c5a;
+    color: white;
+}
+
+/* 計算ボタンにカーソルを合わせたとき */
+#calc-button:hover {
+    background-color: #105c43;
+}
+
+/* 計算ボタンを押したとき */
+#calc-button:active {
+    transform: scale(0.98);
+}
+
+/* 計算結果が表示されたとき */
+#result:not(:empty) {
+    margin-top: 25px;
+    padding: 20px;
+    background-color: #e6f5ed;
+    border-left: 5px solid #167c5a;
+    border-radius: 10px;
+    font-size: 18px;
+    font-weight: bold;
+    line-height: 2;
+    color: #145c42;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+/* コピーボタン */
+#copy-button {
+    background-color: white;
+    color: #167c5a;
+    border: 2px solid #167c5a;
+}
+
+/* コピーボタンにカーソルを合わせたとき */
+#copy-button:hover {
+    background-color: #e6f5ed;
+}
+
+/* スマホの画面に合わせた調整 */
+@media screen and (max-width: 480px) {
+    body {
+        width: 94%;
+        margin: 15px auto;
+        padding: 20px;
+    }
+
+    h1 {
+        font-size: 22px;
+    }
+
+    button {
+        font-size: 17px;
+    }
+
+    #result {
+        font-size: 16px;
+    }
+}
