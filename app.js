@@ -1,0 +1,115 @@
+document.addEventListener('DOMContentLoaded', () => {
+  const totalInput = document.getElementById('total-input');
+  const peopleCountInput = document.getElementById('people-count');
+  const ratioList = document.getElementById('ratio-list');
+  const calcButton = document.getElementById('calc-button');
+  const resultArea = document.getElementById('result');
+
+  // 人数に応じて「割合（%）」の入力欄を生成する関数
+  function renderRatioInputs() {
+    const count = parseInt(peopleCountInput.value, 10);
+    ratioList.innerHTML = ''; // 一旦クリア
+
+    if (!count || count < 1) {
+      return;
+    }
+
+    // 均等割りの初期値（端数は最初の人で調整）
+    const baseRatio = Math.floor(100 / count);
+    const remainderRatio = 100 - baseRatio * count;
+
+    for (let i = 0; i < count; i++) {
+      const defaultVal = i === 0 ? baseRatio + remainderRatio : baseRatio;
+
+      const row = document.createElement('div');
+      row.className = 'ratio-row';
+
+      const label = document.createElement('label');
+      label.textContent = `${i + 1}人目の割合（%）：`;
+
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.className = 'ratio-input';
+      input.min = '0';
+      input.max = '100';
+      input.step = 'any';
+      input.value = defaultVal;
+
+      row.appendChild(label);
+      row.appendChild(input);
+      ratioList.appendChild(row);
+    }
+  }
+
+  // 初期表示時と、人数変更時に割合入力欄を更新
+  renderRatioInputs();
+  peopleCountInput.addEventListener('input', renderRatioInputs);
+  peopleCountInput.addEventListener('change', renderRatioInputs);
+
+  // 計算ボタン押下時の処理
+  calcButton.addEventListener('click', () => {
+    const total = Number(totalInput.value);
+    const count = parseInt(peopleCountInput.value, 10);
+    const ratioInputs = ratioList.querySelectorAll('.ratio-input');
+
+    // 合計金額のチェック
+    if (!total || total <= 0) {
+      resultArea.textContent = '合計金額を正しく入力してください。';
+      return;
+    }
+
+    // 人数のチェック
+    if (!count || count < 1 || ratioInputs.length === 0) {
+      resultArea.textContent = '人数を1人以上で入力してください。';
+      return;
+    }
+
+    // 各人の割合を取得
+    const ratios = [];
+    let ratioSum = 0;
+
+    for (let i = 0; i < ratioInputs.length; i++) {
+      const val = Number(ratioInputs[i].value);
+      if (Number.isNaN(val) || val < 0) {
+        resultArea.textContent = `${i + 1}人目の割合を0以上の数値で入力してください。`;
+        return;
+      }
+      ratios.push(val);
+      ratioSum += val;
+    }
+
+    // 割合の合計が100%かチェック（浮動小数点誤差を許容）
+    if (Math.abs(ratioSum - 100) > 0.001) {
+      resultArea.textContent = `割合の合計が100%になっていません（現在：${ratioSum}%）。`;
+      return;
+    }
+
+    // 金額計算（1円未満切り捨て）
+    let calculatedSum = 0;
+    const shares = ratios.map((ratio) => {
+      const share = Math.floor((total * ratio) / 100);
+      calculatedSum += share;
+      return share;
+    });
+
+    const remainder = total - calculatedSum;
+
+    // 結果の表示を構築
+    const ul = document.createElement('ul');
+    shares.forEach((share, index) => {
+      const li = document.createElement('li');
+      li.textContent = `${index + 1}人目（${ratios[index]}%）：${share.toLocaleString()}円`;
+      ul.appendChild(li);
+    });
+
+    const summary = document.createElement('p');
+    summary.textContent =
+      remainder > 0
+        ? `端数（余り）：${remainder.toLocaleString()}円`
+        : '端数はありません。';
+
+    resultArea.innerHTML = '';
+    resultArea.appendChild(ul);
+    resultArea.appendChild(summary);
+  });
+});
