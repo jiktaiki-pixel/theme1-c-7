@@ -128,6 +128,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const remainder = total - calculatedSum;
 
+    let remainderRecipient = null;
+    if (remainder > 0) {
+      const randomValues = new Uint32Array(1);
+      crypto.getRandomValues(randomValues);
+      remainderRecipient = randomValues[0] % shares.length;
+      shares[remainderRecipient] += remainder;
+    }
+
     // 結果の表示を構築
     const ul = document.createElement('ul');
     shares.forEach((share, index) => {
@@ -137,10 +145,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const summary = document.createElement('p');
-    summary.textContent =
-      remainder > 0
-        ? `端数（余り）：${remainder.toLocaleString()}円`
-        : '端数はありません。';
+    summary.textContent = remainder > 0
+      ? `端数（余り）${remainder.toLocaleString()}円は、ランダムに選ばれた${remainderRecipient + 1}人目に加算しました。`
+      : '端数はありません。';
 
     resultArea.innerHTML = '';
     resultArea.appendChild(ul);
