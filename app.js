@@ -14,12 +14,12 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    // 均等割りの初期値（端数は最初の人で調整）
+    // 均等割りの初期値（端数は上から順に1人ずつ配分）
     const baseRatio = Math.floor(100 / count);
     const remainderRatio = 100 - baseRatio * count;
 
     for (let i = 0; i < count; i++) {
-      const defaultVal = i === 0 ? baseRatio + remainderRatio : baseRatio;
+      const defaultVal = i < remainderRatio ? baseRatio + 1 : baseRatio;
 
       const row = document.createElement('div');
       row.className = 'ratio-row';
@@ -32,8 +32,42 @@ document.addEventListener('DOMContentLoaded', () => {
       input.className = 'ratio-input';
       input.min = '0';
       input.max = '100';
-      input.step = 'any';
+      input.step = '1';
       input.value = defaultVal;
+
+      input.addEventListener('input', () => {
+        const ratioInputs = Array.from(ratioList.querySelectorAll('.ratio-input'));
+        const manualIndex = ratioInputs.indexOf(input);
+        const enteredValue = Number(input.value);
+
+        if (manualIndex < 0 || !Number.isFinite(enteredValue) || enteredValue < 0) {
+          return;
+        }
+
+        const manualValue = Math.round(enteredValue);
+        input.value = manualValue;
+
+        const aboveTotal = ratioInputs
+          .slice(0, manualIndex)
+          .reduce((sum, ratioInput) => {
+            const value = Number(ratioInput.value);
+            return sum + (Number.isFinite(value) ? value : 0);
+          }, 0);
+        const remainingRatio = Math.max(0, 100 - aboveTotal - manualValue);
+        const lowerInputs = ratioInputs.slice(manualIndex + 1);
+
+        if (lowerInputs.length === 0) {
+          return;
+        }
+
+        const remainingWholeRatio = Math.max(0, Math.round(remainingRatio));
+        const baseRatio = Math.floor(remainingWholeRatio / lowerInputs.length);
+        const remainderRatio = remainingWholeRatio % lowerInputs.length;
+
+        lowerInputs.forEach((ratioInput, lowerIndex) => {
+          ratioInput.value = baseRatio + (lowerIndex < remainderRatio ? 1 : 0);
+        });
+      });
 
       row.appendChild(label);
       row.appendChild(input);
