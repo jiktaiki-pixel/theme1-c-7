@@ -4,6 +4,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const ratioList = document.getElementById('ratio-list');
   const calcButton = document.getElementById('calc-button');
   const resultArea = document.getElementById('result');
+  const modeInputs = document.querySelectorAll('input[name="calculation-mode"]');
+  const ratioListTitle = document.getElementById('ratio-list');
 
   // 人数に応じて「割合（%）」の入力欄を生成する関数
   function renderRatioInputs() {
@@ -75,6 +77,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // 計算方法の切り替え時に割合入力欄を表示・非表示にする
+  modeInputs.forEach((modeInput) => {
+    modeInput.addEventListener('change', () => {
+      const isSplitMode = modeInput.value === 'split' && modeInput.checked;
+      ratioListTitle.hidden = !isSplitMode;
+      resultArea.innerHTML = '';
+    });
+  });
+
   // 初期表示時と、人数変更時に割合入力欄を更新
   renderRatioInputs();
   peopleCountInput.addEventListener('input', renderRatioInputs);
@@ -98,56 +109,69 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    // 各人の割合を取得
-    const ratios = [];
-    let ratioSum = 0;
+    const selectedMode = document.querySelector('input[name="calculation-mode"]:checked').value;
+    const randomValues = new Uint32Array(1);
 
-    for (let i = 0; i < ratioInputs.length; i++) {
-      const val = Number(ratioInputs[i].value);
-      if (Number.isNaN(val) || val < 0) {
-        resultArea.textContent = `${i + 1}人目の割合を0以上の数値で入力してください。`;
+    let shares;
+    let summaryText;
+
+    if (selectedMode === 'janken') {
+      shares = Array(count).fill(0);
+      crypto.getRandomValues(randomValues);
+      const payerIndex = randomValues[0] % count;
+      shares[payerIndex] = total;
+      summaryText = `合計金額はランダムに選ばれた${payerIndex + 1}人目が全額支払います。`;
+    } else {
+      // 各人の割合を取得
+      const ratios = [];
+      let ratioSum = 0;
+
+      for (let i = 0; i < ratioInputs.length; i++) {
+        const val = Number(ratioInputs[i].value);
+        if (Number.isNaN(val) || val < 0) {
+          resultArea.textContent = `${i + 1}人目の割合を0以上の数値で入力してください。`;
+          return;
+        }
+        ratios.push(val);
+        ratioSum += val;
+      }
+
+      // 割合の合計が100%かチェック（浮動小数点誤差を許容）
+      if (Math.abs(ratioSum - 100) > 0.001) {
+        resultArea.textContent = `割合の合計が100%になっていません（現在：${ratioSum}%）。`;
         return;
       }
-      ratios.push(val);
-      ratioSum += val;
-    }
 
-    // 割合の合計が100%かチェック（浮動小数点誤差を許容）
-    if (Math.abs(ratioSum - 100) > 0.001) {
-      resultArea.textContent = `割合の合計が100%になっていません（現在：${ratioSum}%）。`;
-      return;
-    }
+      // 金額計算（1円未満切り捨て）
+      let calculatedSum = 0;
+      shares = ratios.map((ratio) => {
+        const share = Math.floor((total * ratio) / 100);
+        calculatedSum += share;
+        return share;
+      });
 
-    // 金額計算（1円未満切り捨て）
-    let calculatedSum = 0;
-    const shares = ratios.map((ratio) => {
-      const share = Math.floor((total * ratio) / 100);
-      calculatedSum += share;
-      return share;
-    });
-
-    const remainder = total - calculatedSum;
-
-    let remainderRecipient = null;
-    if (remainder > 0) {
-      const randomValues = new Uint32Array(1);
-      crypto.getRandomValues(randomValues);
-      remainderRecipient = randomValues[0] % shares.length;
-      shares[remainderRecipient] += remainder;
+      const remainder = total - calculatedSum;
+      if (remainder > 0) {
+        crypto.getRandomValues(randomValues);
+        const remainderRecipient = randomValues[0] % shares.length;
+        shares[remainderRecipient] += remainder;
+        summaryText = `端数（余り）${remainder.toLocaleString()}円は、ランダムに選ばれた${remainderRecipient + 1}人目に加算しました。`;
+      } else {
+        summaryText = '端数はありません。';
+      }
     }
 
     // 結果の表示を構築
     const ul = document.createElement('ul');
     shares.forEach((share, index) => {
       const li = document.createElement('li');
-      li.textContent = `${index + 1}人目（${ratios[index]}%）：${share.toLocaleString()}円`;
+      const ratio = selectedMode === 'janken' ? '' : `（${ratioInputs[index].value}%）`;
+      li.textContent = `${index + 1}人目${ratio}：${share.toLocaleString()}円`;
       ul.appendChild(li);
     });
 
     const summary = document.createElement('p');
-    summary.textContent = remainder > 0
-      ? `端数（余り）${remainder.toLocaleString()}円は、ランダムに選ばれた${remainderRecipient + 1}人目に加算しました。`
-      : '端数はありません。';
+    summary.textContent = summaryText;
 
     resultArea.innerHTML = '';
     resultArea.appendChild(ul);

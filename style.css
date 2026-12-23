@@ -55,6 +55,37 @@ input:focus {
     background-color: white;
 }
 
+/* 計算方法の選択 */
+#mode-list {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+#mode-list label {
+    width: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 12px 8px;
+    border: 1px solid #cccccc;
+    border-radius: 8px;
+    background-color: #fafafa;
+    cursor: pointer;
+}
+
+#mode-list input {
+    width: auto;
+}
+
+#mode-list label:has(input:checked) {
+    border-color: #167c5a;
+    background-color: #e6f5ed;
+    color: #145c42;
+    font-weight: bold;
+}
+
 /* 合計金額の入力欄 */
 #total-input {
     font-size: 24px;
