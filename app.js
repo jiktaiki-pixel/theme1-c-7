@@ -98,7 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const ratioInputs = ratioList.querySelectorAll('.ratio-input');
 
     // 合計金額のチェック
-    if (!total || total <= 0) {
+    if (!Number.isSafeInteger(total) || total <= 0) {
       resultArea.textContent = '合計金額を正しく入力してください。';
       return;
     }
@@ -142,24 +142,49 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      // 金額計算（1円未満切り捨て）
-      let calculatedSum = 0;
-      shares = ratios.map((ratio) => {
-        const share = Math.floor((total * ratio) / 100);
-        calculatedSum += share;
-        return share;
-      });
+  // 各参加者の負担金額を計算
+let calculatedSum = 0;
+const fractions = [];
 
-      const remainder = total - calculatedSum;
-      if (remainder > 0) {
-        crypto.getRandomValues(randomValues);
-        const remainderRecipient = randomValues[0] % shares.length;
-        shares[remainderRecipient] += remainder;
-        summaryText = `端数（余り）${remainder.toLocaleString()}円は、ランダムに選ばれた${remainderRecipient + 1}人目に加算しました。`;
-      } else {
-        summaryText = '端数はありません。';
-      }
+shares = ratios.map((ratio, index) => {
+  const amount = total * ratio / 100;
+  const share = Math.floor(amount);
+
+  calculatedSum += share;
+
+  // 端数と参加者番号を記録
+  fractions.push({
+    index: index,
+    fraction: (total * ratio) % 100
+  });
+
+  return share;
+});
+
+// 余りを計算
+const remainder = total - calculatedSum;
+
+if (remainder > 0) {
+  // 小数部分が大きい順に並べる
+  fractions.sort((a, b) =>
+    b.fraction - a.fraction || a.index - b.index
+  );
+
+  const recipients = [];
+
+  // 余りを1円ずつ配分
+  for (let i = 0; i < remainder; i++) {
+    const index = fractions[i].index;
+    shares[index]++;
+    recipients.push(`${index + 1}人目`);
+  }
+
+  summaryText = `余り${remainder}円は、${recipients.join('、')}に1円ずつ加算しました。`;
+} else {
+  summaryText = '端数はありません。';
+}
     }
+    
 
     // 結果の表示を構築
     const ul = document.createElement('ul');
